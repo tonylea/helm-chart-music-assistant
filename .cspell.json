@@ -12,11 +12,18 @@
     "package-lock.json"
   ],
   "words": [
+    "fileno",
     "fsync",
+    "httproute",
     "ifaddr",
+    "isinstance",
     "kubeconform",
     "macvlan",
     "Multus",
+    "nindent",
+    "setdefault",
+    "timezone",
+    "trunc",
     "Whereabouts"
   ]
 }
