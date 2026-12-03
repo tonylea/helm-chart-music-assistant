@@ -6,7 +6,6 @@ metadata:
   labels:
     {{- include "music-assistant.labels" . | nindent 4 }}
 spec:
-  # SQLite needs block storage: its locks and WAL don't work reliably on network filesystems.
   accessModes:
     - ReadWriteOnce
   {{- with .Values.persistence.data.storageClass }}

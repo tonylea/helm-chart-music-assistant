@@ -40,9 +40,6 @@ It has no privileges for mounting SMB or NFS shares from inside the container: m
 | `httpRoute.parentRefs` | `[]`; required when `httpRoute.enabled` is set |
 | `httpRoute.hostnames` | `[]` |
 
-`logLevel` stays at `info` because upstream advises against debug logging for daily use, and `info` logs the stream server's published IP at start.
-The data volume holds up to 500 MB of thumbnails by default, a cache database and two 10 MB logs, plus the library database, which grows with the library.
-
 ## Fixed settings
 
 - **Published IP, in `multus` mode.**

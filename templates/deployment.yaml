@@ -6,7 +6,6 @@ metadata:
   labels:
     {{- include "music-assistant.labels" . | nindent 4 }}
 spec:
-  # SQLite holds an exclusive lock on its databases, so only one pod can run.
   replicas: 1
   strategy:
     type: Recreate
@@ -34,7 +33,6 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
-      # Shutdown has no timeout of its own, and ends by optimising each database.
       terminationGracePeriodSeconds: 60
       {{- if eq .Values.network.mode "multus" }}
       initContainers:
