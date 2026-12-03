@@ -12,6 +12,11 @@
     "package-lock.json"
   ],
   "words": [
-    "kubeconform"
+    "fsync",
+    "ifaddr",
+    "kubeconform",
+    "macvlan",
+    "Multus",
+    "Whereabouts"
   ]
 }

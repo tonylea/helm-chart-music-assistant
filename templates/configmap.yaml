@@ -1,0 +1,57 @@
+{{- if eq .Values.network.mode "multus" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "music-assistant.fullname" . }}-publish-ip
+  labels:
+    {{- include "music-assistant.labels" . | nindent 4 }}
+data:
+  set_publish_ip.py: |
+    """Set the stream server's published IP to the Multus interface's IPv4 address."""
+
+    import json
+    import os
+    import sys
+
+    import ifaddr
+
+    SETTINGS = "/data/settings.json"
+    interface = os.environ["MULTUS_INTERFACE"]
+
+    addresses = [
+        ip.ip
+        for adapter in ifaddr.get_adapters()
+        if adapter.name == interface
+        for ip in adapter.ips
+        if isinstance(ip.ip, str)
+    ]
+    if not addresses:
+        sys.exit(f"No IPv4 address on {interface}")
+    address = addresses[0]
+
+    # Read the settings the way the server does: settings.json, then its backup.
+    settings = {}
+    for filename in (SETTINGS, f"{SETTINGS}.backup"):
+        try:
+            with open(filename, encoding="utf-8") as file:
+                settings = json.load(file)
+            break
+        except (FileNotFoundError, json.JSONDecodeError):
+            continue
+
+    streams = settings.setdefault("core", {}).setdefault("streams", {})
+    streams["domain"] = "streams"
+    values = streams.setdefault("values", {})
+    if values.get("publish_ip") == address:
+        print(f"Published IP is already {address}")
+        sys.exit(0)
+    values["publish_ip"] = address
+
+    temp = f"{SETTINGS}.publish-ip"
+    with open(temp, "w", encoding="utf-8") as file:
+        json.dump(settings, file, indent=2)
+        file.flush()
+        os.fsync(file.fileno())
+    os.replace(temp, SETTINGS)
+    print(f"Published IP set to {address}, from {interface}")
+{{- end }}

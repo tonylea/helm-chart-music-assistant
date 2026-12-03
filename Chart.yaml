@@ -1,0 +1,10 @@
+apiVersion: v2
+name: music-assistant
+description: Deploys Music Assistant, a music library manager that streams to networked speakers
+type: application
+version: 1.0.0
+appVersion: "2.10.15"
+home: https://www.music-assistant.io
+sources:
+  - https://github.com/tonylea/helm-chart-music-assistant
+  - https://github.com/music-assistant/server

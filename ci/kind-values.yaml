@@ -1,0 +1,3 @@
+# kind has no Multus, so the install runs on the host network.
+network:
+  mode: host

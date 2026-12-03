@@ -1,0 +1,18 @@
+suite: service
+templates:
+  - templates/service.yaml
+release:
+  name: music-assistant
+tests:
+  - it: exposes the web UI on 8095
+    asserts:
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - contains:
+          path: spec.ports
+          content:
+            name: http
+            port: 8095
+            targetPort: http
+            protocol: TCP

@@ -1,0 +1,18 @@
+{{- if not .Values.persistence.data.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "music-assistant.dataClaim" . }}
+  labels:
+    {{- include "music-assistant.labels" . | nindent 4 }}
+spec:
+  # SQLite needs block storage: its locks and WAL don't work reliably on network filesystems.
+  accessModes:
+    - ReadWriteOnce
+  {{- with .Values.persistence.data.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.data.size }}
+{{- end }}
