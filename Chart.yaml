@@ -2,7 +2,7 @@ apiVersion: v2
 name: music-assistant
 description: Deploys Music Assistant, a music library manager that streams to networked speakers
 type: application
-version: 1.0.0
+version: 1.1.0
 appVersion: "2.10.15"
 home: https://www.music-assistant.io
 sources:

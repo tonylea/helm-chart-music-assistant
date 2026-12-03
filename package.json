@@ -1,6 +1,6 @@
 {
   "name": "helm-chart-music-assistant",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Deploys Music Assistant, a music library manager that streams to networked speakers",
   "private": true,
   "repository": {
