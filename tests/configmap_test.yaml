@@ -6,13 +6,13 @@ release:
 set:
   network.multus.name: iot
 tests:
-  - it: holds the published IP script in multus mode
+  - it: holds the addresses script in multus mode
     asserts:
       - equal:
           path: metadata.name
-          value: music-assistant-publish-ip
+          value: music-assistant-addresses
       - exists:
-          path: data["set_publish_ip.py"]
+          path: data["set_addresses.py"]
 
   - it: is left out in host mode
     set:

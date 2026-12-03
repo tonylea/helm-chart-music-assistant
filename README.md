@@ -42,9 +42,9 @@ It has no privileges for mounting SMB or NFS shares from inside the container: m
 
 ## Fixed settings
 
-- **Published IP, in `multus` mode.**
-  Before each start, an init container sets the stream server's published IP (Settings, Core, Stream server) to the IPv4 address of the Multus interface.
-  Music Assistant otherwise publishes the address of the default route, the cluster network, which players can't reach.
+- **Stream server address and web server address, in `multus` mode.**
+  Before each start, an init container sets both to the IPv4 address of the Multus interface: the stream server's published IP, and the web server's base URL as `http://<address>:8095` (Settings, System, Streams and Webserver).
+  Music Assistant otherwise works both out from the default route, the cluster network, which players and other devices can't reach.
   It reads the address from the interface, so it works with static, Whereabouts or DHCP addressing.
   A change made in the web UI is replaced at the next start.
 - **Web server port, 8095.**
@@ -57,7 +57,7 @@ It has no privileges for mounting SMB or NFS shares from inside the container: m
 - A storage class with block storage, or an existing `ReadWriteOnce` claim.
 - The Gateway API's `HTTPRoute` CRD when `httpRoute.enabled` is set.
 
-On the first install there is no settings file yet, so the init container writes one holding only the published IP, and Music Assistant builds the rest on start.
+On the first install there is no settings file yet, so the init container writes one holding only these two addresses, and Music Assistant builds the rest on start.
 Create the first admin user at `/setup` within 15 minutes of the first start: after that, Music Assistant closes the setup page until a restart.
 
 ## Usage

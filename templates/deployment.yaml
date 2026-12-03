@@ -36,10 +36,10 @@ spec:
       terminationGracePeriodSeconds: 60
       {{- if eq .Values.network.mode "multus" }}
       initContainers:
-        - name: publish-ip
+        - name: addresses
           image: {{ include "music-assistant.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["python", "/scripts/set_publish_ip.py"]
+          command: ["python", "/scripts/set_addresses.py"]
           env:
             - name: MULTUS_INTERFACE
               value: {{ .Values.network.multus.interface | quote }}
@@ -108,7 +108,7 @@ spec:
         {{- if eq .Values.network.mode "multus" }}
         - name: scripts
           configMap:
-            name: {{ include "music-assistant.fullname" . }}-publish-ip
+            name: {{ include "music-assistant.fullname" . }}-addresses
         {{- end }}
         {{- range .Values.music }}
         - name: music-{{ .name }}

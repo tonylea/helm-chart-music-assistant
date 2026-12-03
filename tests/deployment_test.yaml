@@ -86,11 +86,11 @@ tests:
           path: spec.template.metadata.annotations["k8s.v1.cni.cncf.io/networks"]
           value: '[{"interface":"iot0","ips":["192.168.50.10/24"],"name":"iot","namespace":"network"}]'
 
-  - it: sets the published IP from the Multus interface before starting
+  - it: sets the addresses from the Multus interface before starting
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].command
-          value: ["python", "/scripts/set_publish_ip.py"]
+          value: ["python", "/scripts/set_addresses.py"]
       - contains:
           path: spec.template.spec.initContainers[0].env
           content:
@@ -101,7 +101,7 @@ tests:
           content:
             name: scripts
             configMap:
-              name: music-assistant-publish-ip
+              name: music-assistant-addresses
 
   - it: fails in multus mode without a network attachment
     set:
