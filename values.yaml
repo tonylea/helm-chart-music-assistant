@@ -1,0 +1,41 @@
+image:
+  repository: ghcr.io/music-assistant/server
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# How Music Assistant reaches the players' network: multus or host.
+network:
+  mode: multus
+  multus:
+    # The NetworkAttachmentDefinition to attach; required in multus mode.
+    name: ""
+    # Defaults to the release namespace.
+    namespace: ""
+    interface: net1
+    # Further keys for the network selection element, such as ips or mac.
+    extra: {}
+
+logLevel: info
+
+timezone: Europe/London
+
+persistence:
+  data:
+    existingClaim: ""
+    storageClass: ""
+    size: 1Gi
+
+# Music folders, each mounted read-only: name, mountPath and volume (a Kubernetes volume source).
+music: []
+
+resources: {}
+
+nodeSelector: {}
+
+affinity: {}
+
+httpRoute:
+  enabled: false
+  parentRefs: []
+  hostnames: []

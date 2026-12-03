@@ -1,0 +1,40 @@
+suite: httproute
+templates:
+  - templates/httproute.yaml
+release:
+  name: music-assistant
+tests:
+  - it: is left out by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: routes the hostname to the service
+    set:
+      httpRoute.enabled: true
+      httpRoute.parentRefs:
+        - name: internal
+          namespace: traefik
+      httpRoute.hostnames:
+        - music-assistant.example.com
+    asserts:
+      - equal:
+          path: spec.parentRefs
+          value:
+            - name: internal
+              namespace: traefik
+      - equal:
+          path: spec.hostnames
+          value: ["music-assistant.example.com"]
+      - equal:
+          path: spec.rules[0].backendRefs[0]
+          value:
+            name: music-assistant
+            port: 8095
+
+  - it: fails without a parent
+    set:
+      httpRoute.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: httpRoute.parentRefs is required when httpRoute.enabled is set

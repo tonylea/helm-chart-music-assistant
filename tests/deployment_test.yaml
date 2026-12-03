@@ -1,0 +1,182 @@
+suite: deployment
+templates:
+  - templates/deployment.yaml
+release:
+  name: music-assistant
+  namespace: media
+set:
+  network.multus.name: iot
+tests:
+  - it: runs one replica, recreated on update
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+
+  - it: uses the appVersion as the default image tag
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/music-assistant/server:2.10.15
+
+  - it: uses a set image tag
+    set:
+      image.tag: "2.10.14"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/music-assistant/server:2.10.14
+
+  - it: passes the log level and time zone
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LOG_LEVEL
+            value: info
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TZ
+            value: Europe/London
+
+  - it: runs as non-root with no capabilities
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop
+          value: ["ALL"]
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+
+  - it: probes the unauthenticated info endpoint
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe.httpGet.path
+          value: /info
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /info
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /info
+
+  - it: attaches the Multus network in the release namespace by default
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["k8s.v1.cni.cncf.io/networks"]
+          value: '[{"interface":"net1","name":"iot","namespace":"media"}]'
+      - notExists:
+          path: spec.template.spec.hostNetwork
+
+  - it: passes extra keys into the network selection
+    set:
+      network.multus.namespace: network
+      network.multus.interface: iot0
+      network.multus.extra:
+        ips: ["192.168.50.10/24"]
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["k8s.v1.cni.cncf.io/networks"]
+          value: '[{"interface":"iot0","ips":["192.168.50.10/24"],"name":"iot","namespace":"network"}]'
+
+  - it: sets the published IP from the Multus interface before starting
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].command
+          value: ["python", "/scripts/set_publish_ip.py"]
+      - contains:
+          path: spec.template.spec.initContainers[0].env
+          content:
+            name: MULTUS_INTERFACE
+            value: net1
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: scripts
+            configMap:
+              name: music-assistant-publish-ip
+
+  - it: fails in multus mode without a network attachment
+    set:
+      network.multus.name: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: network.multus.name is required when network.mode is multus
+
+  - it: fails on an unknown network mode
+    set:
+      network.mode: bridge
+    asserts:
+      - failedTemplate:
+          errorMessage: network.mode must be multus or host
+
+  - it: uses the host network in host mode
+    set:
+      network.mode: host
+    asserts:
+      - equal:
+          path: spec.template.spec.hostNetwork
+          value: true
+      - equal:
+          path: spec.template.spec.dnsPolicy
+          value: ClusterFirstWithHostNet
+      - notExists:
+          path: spec.template.metadata.annotations
+      - notExists:
+          path: spec.template.spec.initContainers
+
+  - it: mounts the chart's data claim
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            persistentVolumeClaim:
+              claimName: music-assistant-data
+
+  - it: mounts an existing data claim
+    set:
+      persistence.data.existingClaim: music-assistant-config
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            persistentVolumeClaim:
+              claimName: music-assistant-config
+
+  - it: mounts each music folder read-only
+    set:
+      music:
+        - name: library
+          mountPath: /media/music
+          volume:
+            nfs:
+              server: nas.example.com
+              path: /music
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: music-library
+            mountPath: /media/music
+            readOnly: true
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: music-library
+            nfs:
+              server: nas.example.com
+              path: /music
+
+  - it: sets no resources by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].resources
