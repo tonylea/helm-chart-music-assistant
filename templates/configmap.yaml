@@ -2,12 +2,12 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "music-assistant.fullname" . }}-publish-ip
+  name: {{ include "music-assistant.fullname" . }}-addresses
   labels:
     {{- include "music-assistant.labels" . | nindent 4 }}
 data:
-  set_publish_ip.py: |
-    """Set the stream server's published IP to the Multus interface's IPv4 address."""
+  set_addresses.py: |
+    """Point the stream server's published IP and the webserver's base URL at the Multus interface's IPv4 address."""
 
     import json
     import os
@@ -39,19 +39,28 @@ data:
         except (FileNotFoundError, json.JSONDecodeError):
             continue
 
-    streams = settings.setdefault("core", {}).setdefault("streams", {})
-    streams["domain"] = "streams"
-    values = streams.setdefault("values", {})
-    if values.get("publish_ip") == address:
-        print(f"Published IP is already {address}")
-        sys.exit(0)
-    values["publish_ip"] = address
+    wanted = {
+        ("streams", "publish_ip"): address,
+        ("webserver", "base_url"): f"http://{address}:8095",
+    }
+    changed = False
+    for (domain, key), value in wanted.items():
+        config = settings.setdefault("core", {}).setdefault(domain, {})
+        config["domain"] = domain
+        values = config.setdefault("values", {})
+        if values.get(key) != value:
+            values[key] = value
+            changed = True
+        print(f"{domain} {key}: {value}")
 
-    temp = f"{SETTINGS}.publish-ip"
+    if not changed:
+        sys.exit(0)
+
+    temp = f"{SETTINGS}.addresses"
     with open(temp, "w", encoding="utf-8") as file:
         json.dump(settings, file, indent=2)
         file.flush()
         os.fsync(file.fileno())
     os.replace(temp, SETTINGS)
-    print(f"Published IP set to {address}, from {interface}")
+    print(f"Settings updated from {interface}")
 {{- end }}
